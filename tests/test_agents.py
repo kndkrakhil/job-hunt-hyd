@@ -19,6 +19,7 @@ from src.extractors import (
 )
 from src.models import RawJobPosting, compute_job_uid
 from src.resume_parser import build_fulltime_queries_from_resume, parse_resume_bytes
+from src.static_site import build_static_site
 from src.storage import JobStorage
 
 
@@ -220,4 +221,28 @@ def test_resume_parser_and_fulltime_rescoring():
     rescored = matcher.rescore_evaluated_job(evaluated)
     assert rescored.job_type == "Full-time"
     assert rescored.overall_rank_score >= 70.0
+
+
+def test_mnc_portal_configs_loaded():
+    comp_cfg = load_companies_config()
+    assert len(comp_cfg.get("eightfold_boards", [])) >= 3
+    assert len(comp_cfg.get("oracle_cloud_boards", [])) >= 1
+    assert comp_cfg.get("amazon_jobs", {}).get("enabled") is True
+
+
+def test_build_static_site_for_netlify(tmp_path: Path):
+    cand_cfg = load_candidate_profile()
+    comp_cfg = load_companies_config()
+    checker = EligibilityCheckerAgent(cand_cfg)
+    matcher = ResumeMatcherAgent(cand_cfg, comp_cfg)
+
+    job = _make_job()
+    elig, score, reasons = checker.check(job)
+    eval_job = matcher.evaluate_and_rank(job, elig, score, reasons)
+
+    site_out = build_static_site([eval_job], site_dir=tmp_path / "site")
+    assert (site_out / "index.html").exists()
+    assert (site_out / "jobs.json").exists()
+    assert "NVIDIA" in (site_out / "jobs.json").read_text(encoding="utf-8")
+
 

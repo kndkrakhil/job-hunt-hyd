@@ -138,6 +138,17 @@ class JobFinderAgent:
             for entry in self.companies_cfg.get("smartrecruiters_boards", []):
                 tasks.append(asyncio.create_task(self._fetch_smartrecruiters(client, entry)))
 
+            for entry in self.companies_cfg.get("eightfold_boards", []):
+                tasks.append(asyncio.create_task(self._fetch_eightfold(client, entry)))
+
+            for entry in self.companies_cfg.get("oracle_cloud_boards", []):
+                tasks.append(asyncio.create_task(self._fetch_oracle_cloud(client, entry)))
+
+            amazon_cfg = self.companies_cfg.get("amazon_jobs", {})
+            if amazon_cfg.get("enabled"):
+                for q in amazon_cfg.get("queries", ["AI", "Python"])[:5]:
+                    tasks.append(asyncio.create_task(self._fetch_amazon_jobs(client, q)))
+
             if include_linkedin:
                 base_keywords = self.companies_cfg.get("search_queries", {}).get("linkedin_keywords", [])
                 for kw in base_keywords[:5]:
@@ -742,4 +753,325 @@ class JobFinderAgent:
                 )
             )
         return out
+
+    async def _fetch_amazon_jobs(self, client: httpx.AsyncClient, query: str) -> list[RawJobPosting]:
+        """Fetch live Hyderabad roles directly from Amazon Jobs public JSON API."""
+        self.stats["sources_checked"] += 1
+        api_url = "https://www.amazon.jobs/en/search.json"
+        params = {
+            "base_query": query,
+            "loc_query": "Hyderabad, Telangana, India",
+            "result_limit": 25,
+            "offset": 0,
+        }
+        out: list[RawJobPosting] = []
+
+        async with self.semaphore:
+            try:
+                resp = await client.get(api_url, params=params, headers={"Accept": "application/json"})
+                if resp.status_code != 200:
+                    return out
+                data = resp.json()
+                self.stats["sources_succeeded"] += 1
+            except Exception as exc:
+                self.stats["errors"].append(f"Amazon '{query}': {exc}")
+                return out
+
+        for job in data.get("jobs", []):
+            title = str(job.get("title", "")).strip()
+            loc = str(job.get("normalized_location") or job.get("location") or "").strip()
+            if not (is_target_role_title(title) and _location_looks_relevant(loc)):
+                continue
+
+            job_path = str(job.get("job_path") or "").strip()
+            if not job_path:
+                continue
+            official_url = f"https://www.amazon.jobs{job_path}"
+
+            text = "\n".join(
+                p
+                for p in (
+                    html_to_clean_text(str(job.get("description", ""))),
+                    html_to_clean_text(str(job.get("basic_qualifications", ""))),
+                    html_to_clean_text(str(job.get("preferred_qualifications", ""))),
+                )
+                if p
+            ).strip()
+
+            job_type = "Internship" if job.get("is_intern") else infer_job_type(title, text)
+            if job.get("university_job") and job_type == "Full-time":
+                graduation_hint = "University / Fresh Graduate role"
+            else:
+                graduation_hint = extract_graduation_eligibility(text)
+
+            out.append(
+                RawJobPosting(
+                    company_name="Amazon",
+                    job_role=title,
+                    job_type=job_type,
+                    location=loc,
+                    work_mode=infer_work_mode(loc, text),
+                    required_experience=extract_experience(text, title),
+                    graduation_eligibility=graduation_hint,
+                    required_skills=extract_skills(f"{title}\n{text}"),
+                    salary_stipend=extract_salary_stipend(text),
+                    posting_date=_format_iso_date(job.get("posted_date") or job.get("updated_time")),
+                    application_deadline=extract_deadline(text),
+                    job_description=text[:3000],
+                    official_application_link=official_url,
+                    job_status="Closed" if detect_closed_posting(text) else "Open",
+                    source_link="https://www.amazon.jobs/en/locations/hyderabad-india",
+                    date_verified=_now_ist(),
+                    external_job_id=str(job.get("id_icims") or job.get("id") or ""),
+                    source_platform="Amazon Official Jobs API",
+                    company_tier="mnc",
+                )
+            )
+        return out
+
+    async def _fetch_eightfold(self, client: httpx.AsyncClient, entry: dict[str, Any]) -> list[RawJobPosting]:
+        """Fetch live Hyderabad roles from Eightfold PCSX career JSON APIs (Microsoft, Qualcomm, PayPal)."""
+        self.stats["sources_checked"] += 1
+        company = entry["company"]
+        base_url = str(entry["base_url"]).rstrip("/")
+        domain = entry["domain"]
+        job_url_prefix = str(entry["job_url_prefix"]).rstrip("/")
+        tier = entry.get("tier", "mnc")
+        out: list[RawJobPosting] = []
+
+        candidate_positions: dict[str, dict[str, Any]] = {}
+        succeeded_any = False
+        for query in ("AI", "Python", "Software", "Intern"):
+            async with self.semaphore:
+                try:
+                    resp = await client.get(
+                        f"{base_url}/api/pcsx/search",
+                        params={
+                            "domain": domain,
+                            "query": query,
+                            "location": "Hyderabad, Telangana, India",
+                            "start": 0,
+                        },
+                        headers={"Accept": "application/json"},
+                    )
+                    if resp.status_code != 200:
+                        continue
+                    succeeded_any = True
+                    positions = (resp.json().get("data") or {}).get("positions") or []
+                    for pos in positions:
+                        pos_id = str(pos.get("id", ""))
+                        title = str(pos.get("name", "")).strip()
+                        locs = ", ".join(str(x) for x in (pos.get("locations") or []))
+                        if pos_id and is_target_role_title(title) and _location_looks_relevant(locs):
+                            candidate_positions.setdefault(pos_id, pos)
+                except Exception as exc:
+                    self.stats["errors"].append(f"Eightfold {company} '{query}': {exc}")
+
+        if succeeded_any:
+            self.stats["sources_succeeded"] += 1
+
+        for pos_id, pos in list(candidate_positions.items())[:12]:
+            detail_data: dict[str, Any] = {}
+            async with self.semaphore:
+                try:
+                    d_resp = await client.get(
+                        f"{base_url}/api/pcsx/position_details",
+                        params={"domain": domain, "position_id": pos_id},
+                        headers={"Accept": "application/json"},
+                    )
+                    if d_resp.status_code == 200:
+                        detail_data = d_resp.json().get("data") or {}
+                except Exception:
+                    pass
+
+            title = str(detail_data.get("name") or pos.get("name") or "").strip()
+            locs_list = detail_data.get("locations") or pos.get("locations") or ["Hyderabad"]
+            loc = ", ".join(str(x) for x in locs_list)
+            text = html_to_clean_text(str(detail_data.get("jobDescription") or ""))
+            posted_ts = detail_data.get("postedTs") or pos.get("postedTs")
+            official_url = f"{job_url_prefix}/{pos_id}"
+
+            out.append(
+                RawJobPosting(
+                    company_name=company,
+                    job_role=title,
+                    job_type=infer_job_type(title, text),
+                    location=loc,
+                    work_mode=infer_work_mode(loc, text),
+                    required_experience=extract_experience(text, title),
+                    graduation_eligibility=extract_graduation_eligibility(text),
+                    required_skills=extract_skills(f"{title}\n{text}"),
+                    salary_stipend=extract_salary_stipend(text),
+                    posting_date=_format_iso_date(posted_ts),
+                    application_deadline=extract_deadline(text),
+                    job_description=text[:3000],
+                    official_application_link=official_url,
+                    job_status="Closed" if detect_closed_posting(text) else "Open",
+                    source_link=base_url,
+                    date_verified=_now_ist(),
+                    external_job_id=str(detail_data.get("displayJobId") or pos.get("displayJobId") or pos_id),
+                    source_platform=f"{company} Official Careers (Eightfold)",
+                    company_tier=tier,
+                )
+            )
+        return out
+
+    async def _fetch_oracle_cloud(self, client: httpx.AsyncClient, entry: dict[str, Any]) -> list[RawJobPosting]:
+        """Fetch live Hyderabad roles from Oracle Recruiting Cloud REST API (JPMorgan Chase, etc.)."""
+        self.stats["sources_checked"] += 1
+        company = entry["company"]
+        host = entry["host"]
+        site = entry["site"]
+        tier = entry.get("tier", "mnc")
+        api_url = f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions"
+        out: list[RawJobPosting] = []
+
+        seen_ids: set[str] = set()
+        succeeded_any = False
+        for kw in ("Hyderabad", "AI", "Python"):
+            async with self.semaphore:
+                try:
+                    resp = await client.get(
+                        api_url,
+                        params={
+                            "onlyData": "true",
+                            "expand": "requisitionList.secondaryLocations",
+                            "finder": f"findReqs;siteNumber={site},limit=25,keyword={kw}",
+                        },
+                        headers={"Accept": "application/json"},
+                    )
+                    if resp.status_code != 200:
+                        continue
+                    succeeded_any = True
+                    items = resp.json().get("items") or []
+                    reqs = (items[0].get("requisitionList") or []) if items else []
+                except Exception as exc:
+                    self.stats["errors"].append(f"OracleCloud {company}: {exc}")
+                    continue
+
+            for req in reqs:
+                req_id = str(req.get("Id", ""))
+                if not req_id or req_id in seen_ids:
+                    continue
+                seen_ids.add(req_id)
+
+                title = str(req.get("Title", "")).strip()
+                primary_loc = str(req.get("PrimaryLocation") or "").strip()
+                sec_locs = ", ".join(
+                    str(s.get("Name", "")) for s in (req.get("secondaryLocations") or []) if isinstance(s, dict)
+                )
+                loc = f"{primary_loc}, {sec_locs}".strip(" ,")
+                if not (is_target_role_title(title) and _location_looks_relevant(loc)):
+                    continue
+
+                parts = [
+                    html_to_clean_text(str(req.get("ShortDescriptionStr") or "")),
+                    html_to_clean_text(str(req.get("ExternalResponsibilitiesStr") or "")),
+                    html_to_clean_text(str(req.get("ExternalQualificationsStr") or "")),
+                ]
+                text = "\n".join(p for p in parts if p).strip()
+                official_url = f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{req_id}"
+
+                out.append(
+                    RawJobPosting(
+                        company_name=company,
+                        job_role=title,
+                        job_type=infer_job_type(title, text),
+                        location=primary_loc or loc,
+                        work_mode=infer_work_mode(str(req.get("WorkplaceType") or loc), text),
+                        required_experience=extract_experience(text, title),
+                        graduation_eligibility=extract_graduation_eligibility(text),
+                        required_skills=extract_skills(f"{title}\n{text}"),
+                        salary_stipend=extract_salary_stipend(text),
+                        posting_date=_format_iso_date(req.get("PostedDate")),
+                        application_deadline=_format_iso_date(req.get("PostingEndDate")),
+                        job_description=text[:3000],
+                        official_application_link=official_url,
+                        job_status="Closed" if detect_closed_posting(text) else "Open",
+                        source_link=f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}",
+                        date_verified=_now_ist(),
+                        external_job_id=req_id,
+                        source_platform=f"{company} Official Careers (Oracle Cloud)",
+                        company_tier=tier,
+                    )
+                )
+
+        if succeeded_any:
+            self.stats["sources_succeeded"] += 1
+        return out
+
+    async def inspect_single_url(self, url: str) -> RawJobPosting | None:
+        """Fetch and parse any single job URL (official portal or job board) for instant checking."""
+        clean_url = url.strip()
+        if not clean_url.startswith("http"):
+            return None
+
+        async with httpx.AsyncClient(
+            headers=DEFAULT_HEADERS,
+            timeout=self.timeout,
+            follow_redirects=True,
+        ) as client:
+            try:
+                resp = await client.get(clean_url)
+            except Exception:
+                return None
+
+        if resp.status_code in (404, 410):
+            return RawJobPosting(
+                company_name=urlparse(clean_url).netloc.replace("www.", "").split(".")[0].title(),
+                job_role="Closed / Unavailable Posting",
+                location="Not disclosed",
+                official_application_link=clean_url,
+                source_link=clean_url,
+                job_status="Closed",
+                date_verified=_now_ist(),
+            )
+        if resp.status_code >= 400:
+            return None
+
+        soup = BeautifulSoup(resp.text, "lxml")
+        page_title = soup.title.get_text(strip=True) if soup.title else ""
+        h1 = soup.select_one("h1")
+        role_title = h1.get_text(strip=True) if h1 else (page_title.split("|")[0].split("-")[0].strip() or "Job Role")
+        text = html_to_clean_text(resp.text)
+
+        host = urlparse(clean_url).netloc.replace("www.", "")
+        company = host.split(".")[0].title()
+        if "greenhouse.io" in host or "lever.co" in host or "ashbyhq.com" in host:
+            parts = [p for p in urlparse(clean_url).path.split("/") if p]
+            if parts:
+                company = parts[0].replace("-", " ").title()
+        elif "amazon.jobs" in host:
+            company = "Amazon"
+        elif "microsoft.com" in host:
+            company = "Microsoft"
+        elif "qualcomm.com" in host:
+            company = "Qualcomm"
+        elif "jpmc.fa.oraclecloud.com" in host:
+            company = "JPMorgan Chase"
+
+        loc = "Hyderabad, Telangana" if _location_looks_relevant(text[:3000]) else "Not disclosed"
+        mnc_names = {c.lower() for c in self.companies_cfg.get("top_mncs", [])}
+        tier = "mnc" if company.lower() in mnc_names else "other"
+
+        return RawJobPosting(
+            company_name=company,
+            job_role=role_title[:120],
+            job_type=infer_job_type(role_title, text),
+            location=loc,
+            work_mode=infer_work_mode(loc, text),
+            required_experience=extract_experience(text, role_title),
+            graduation_eligibility=extract_graduation_eligibility(text),
+            required_skills=extract_skills(f"{role_title}\n{text}"),
+            salary_stipend=extract_salary_stipend(text),
+            posting_date="Not disclosed",
+            application_deadline=extract_deadline(text),
+            job_description=text[:3000],
+            official_application_link=clean_url,
+            job_status="Closed" if detect_closed_posting(text) else "Open",
+            source_link=clean_url,
+            date_verified=_now_ist(),
+            source_platform="Direct URL Check",
+            company_tier=tier,  # type: ignore[arg-type]
+        )
 

@@ -75,7 +75,7 @@ class JobStorage:
 
         with self._connect() as conn:
             existing_rows = conn.execute(
-                "SELECT job_uid, official_url_norm, first_seen_at, user_status, job_status FROM jobs"
+                "SELECT job_uid, official_url_norm, first_seen_at, user_status, job_status, payload_json FROM jobs"
             ).fetchall()
 
             by_uid = {r["job_uid"]: dict(r) for r in existing_rows}
@@ -88,11 +88,23 @@ class JobStorage:
 
                 # If matched via secondary normalized URL, keep canonical job_uid
                 if prev:
-                    job.job_uid = prev["job_uid"]
-                    job.first_seen_at = prev["first_seen_at"]
-                    job.last_seen_at = run_date
-                    job.is_new_today = prev["first_seen_at"] == run_date
-                    job.user_status = prev["user_status"]
+                    prev_job = EvaluatedJob.model_validate_json(prev["payload_json"])
+                    # Preserve richer description/eligibility if a later scan hit a rate limit
+                    if (
+                        len(prev_job.job_description or "") > 100
+                        and prev_job.job_description != "Not disclosed"
+                        and (not job.job_description or job.job_description == "Not disclosed" or len(job.job_description) < 80)
+                    ):
+                        prev_job.last_seen_at = run_date
+                        prev_job.date_verified = job.date_verified
+                        prev_job.job_status = job.job_status
+                        job = prev_job
+                    else:
+                        job.job_uid = prev["job_uid"]
+                        job.first_seen_at = prev["first_seen_at"]
+                        job.last_seen_at = run_date
+                        job.is_new_today = prev["first_seen_at"] == run_date
+                        job.user_status = prev["user_status"]
                     if prev["job_status"] != "Closed" and job.job_status == "Closed":
                         stats["closed_today"] += 1
                     elif job.job_status == "Open":

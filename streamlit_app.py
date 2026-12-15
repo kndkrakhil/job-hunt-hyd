@@ -124,6 +124,48 @@ def open_resume_dialog(candidate_cfg: dict, companies_cfg: dict) -> None:
             st.rerun()
 
 
+@st.dialog("Check any job URL", width="medium", icon=":material/link:")
+def open_url_checker_dialog(candidate_cfg: dict, companies_cfg: dict) -> None:
+    st.caption(
+        "Paste any official company career page or job posting URL to verify live status, "
+        "2026 graduate eligibility, and your resume match score."
+    )
+    target_url = st.text_input(
+        "Job posting URL",
+        placeholder="https://www.amazon.jobs/en/jobs/...",
+    )
+    save_to_tracker = st.checkbox("Save to job tracker & Excel if valid", value=True)
+
+    if st.button(
+        "Verify & score URL",
+        icon=":material/search_check:",
+        type="primary",
+        width="stretch",
+        disabled=not target_url.strip().startswith("http"),
+    ):
+        with st.spinner("Fetching posting and running Agent 2 + Agent 3..."):
+            pipeline = JobSearchPipeline(candidate_cfg=candidate_cfg, companies_cfg=companies_cfg)
+            result = pipeline.evaluate_single_url(target_url.strip(), save_to_tracker=save_to_tracker)
+
+        if result is None:
+            st.error("Could not fetch or parse that URL (page may block automated requests or be invalid).")
+        else:
+            st.cache_data.clear()
+            st.markdown(f"### {result.company_name} — {result.job_role}")
+            with st.container(horizontal=True):
+                st.metric("Rank score", f"{result.overall_rank_score}/100", border=True)
+                st.metric("Eligibility", result.eligibility_status, border=True)
+                st.metric("Status", result.job_status, border=True)
+            st.markdown(
+                f"**Type / Mode:** {result.job_type} · {result.work_mode} · **Location:** {result.location}\n\n"
+                f"**Experience:** {result.required_experience} · **Salary/Stipend:** {result.salary_stipend}\n\n"
+                f"**Matched skills:** {', '.join(result.matched_skills) or 'None detected'}\n\n"
+                f"**Eligibility notes:** {' | '.join(result.eligibility_reasons)}"
+            )
+            if save_to_tracker:
+                st.success("Saved to your tracker and Excel sheet!")
+
+
 def apply_filters(
     jobs: list[EvaluatedJob],
     selected_types: list[str],
@@ -276,6 +318,13 @@ with st.container(horizontal=True):
         key="main_resume_btn",
     ):
         open_resume_dialog(candidate_cfg, companies_cfg)
+
+    if st.button(
+        "Check any job URL",
+        icon=":material/link:",
+        key="main_url_check_btn",
+    ):
+        open_url_checker_dialog(candidate_cfg, companies_cfg)
 
     if excel_path.exists():
         st.download_button(

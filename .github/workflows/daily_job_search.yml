@@ -6,6 +6,9 @@ on:
     - cron: "30 3 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   discover-jobs:
     runs-on: ubuntu-latest
@@ -21,8 +24,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run 3-Agent Job Discovery Pipeline
+      - name: Run 3-Agent Job Discovery Pipeline & Build Static Site
         run: python run_daily.py
+
+      - name: Commit updated static Netlify site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: daily 9:00 AM IST Hyderabad jobs update"
+            git push
+          fi
 
       - name: Upload Excel Tracker & Daily Summary Artifact
         uses: actions/upload-artifact@v4
@@ -32,4 +45,3 @@ jobs:
             output/hyderabad_ai_jobs_tracker.xlsx
             output/daily_reports/
             data/jobs.db
-

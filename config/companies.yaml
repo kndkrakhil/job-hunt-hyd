@@ -94,6 +94,25 @@ smartrecruiters_boards:
   - { company: "Bosch", company_id: "BoschGroup", tier: "mnc" }
   - { company: "ServiceNow", company_id: "ServiceNow", tier: "mnc" }
 
+eightfold_boards:
+  # Public Eightfold PCSX career JSON portals (no API keys)
+  - { company: "Microsoft", base_url: "https://apply.careers.microsoft.com", domain: "microsoft.com", job_url_prefix: "https://apply.careers.microsoft.com/careers/job", tier: "mnc" }
+  - { company: "Qualcomm", base_url: "https://careers.qualcomm.com", domain: "qualcomm.com", job_url_prefix: "https://careers.qualcomm.com/careers/job", tier: "mnc" }
+  - { company: "PayPal", base_url: "https://paypal.eightfold.ai", domain: "paypal.com", job_url_prefix: "https://paypal.eightfold.ai/careers/job", tier: "mnc" }
+
+oracle_cloud_boards:
+  # Public Oracle Recruiting Cloud REST portals (no API keys)
+  - { company: "JPMorgan Chase", host: "jpmc.fa.oraclecloud.com", site: "CX_1001", tier: "mnc" }
+
+amazon_jobs:
+  enabled: true
+  queries:
+    - "AI"
+    - "Machine Learning"
+    - "Python"
+    - "Software Development Engineer"
+    - "Graduate"
+
 search_queries:
   # Used for LinkedIn Public Guest Job Search & DuckDuckGo official career page discovery
   linkedin_keywords:

@@ -22,6 +22,9 @@ ACTIVE_ENROLMENT_DISQUALIFIERS = [
     r"pre[\s-]?final\s+year",
     r"penultimate\s+year",
     r"active\s+student\s+status\s+(?:is\s+)?(?:required|mandatory)",
+    r"(?:summer|winter|spring|fall)\s+202[789]",
+    r"\bph\.?d\.?\b",
+    r"\bdoctorate\b",
 ]
 
 GRADUATE_WELCOME_MARKERS = [

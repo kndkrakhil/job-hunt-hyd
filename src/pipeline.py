@@ -14,6 +14,7 @@ from src.config_loader import load_candidate_profile, load_companies_config
 from src.exporter import export_daily_markdown_summary, export_excel_tracker
 from src.models import EvaluatedJob
 from src.resume_parser import build_fulltime_queries_from_resume, load_active_resume
+from src.static_site import build_static_site
 from src.storage import JobStorage
 
 
@@ -55,7 +56,23 @@ class JobSearchPipeline:
         all_jobs = self.storage.load_all_jobs()
         export_excel_tracker(all_jobs)
         export_daily_markdown_summary(all_jobs, run_date=self.storage.today_str())
+        build_static_site(all_jobs)
         return len(all_jobs)
+
+    def evaluate_single_url(self, url: str, save_to_tracker: bool = True) -> EvaluatedJob | None:
+        """Fetch any job URL and evaluate eligibility + resume match on demand."""
+        raw = asyncio.run(self.finder.inspect_single_url(url))
+        if raw is None:
+            return None
+        elig_status, elig_score, reasons = self.checker.check(raw)
+        scored = self.matcher.evaluate_and_rank(raw, elig_status, elig_score, reasons)
+        if save_to_tracker:
+            self.storage.upsert_jobs([scored], run_date=self.storage.today_str())
+            all_jobs = self.storage.load_all_jobs()
+            export_excel_tracker(all_jobs)
+            export_daily_markdown_summary(all_jobs, run_date=self.storage.today_str())
+            build_static_site(all_jobs)
+        return scored
 
     async def run_async(
         self,
@@ -122,6 +139,7 @@ class JobSearchPipeline:
         md_path: Path = export_daily_markdown_summary(
             all_jobs, newly_closed=newly_closed, run_date=run_date
         )
+        site_dir: Path = build_static_site(all_jobs)
 
         return {
             "run_at": now_ist,
@@ -134,6 +152,7 @@ class JobSearchPipeline:
             "eligible_open": eligible_open,
             "excel_path": str(xlsx_path),
             "summary_path": str(md_path),
+            "site_dir": str(site_dir),
             "errors": self.finder.stats["errors"][:10],
         }
 
