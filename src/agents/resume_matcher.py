@@ -40,8 +40,14 @@ SKILL_SYNONYMS: dict[str, list[str]] = {
 class ResumeMatcherAgent:
     """Scores and ranks job postings against the 2026 ECE candidate's skills and projects."""
 
-    def __init__(self, candidate_cfg: dict[str, Any], companies_cfg: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        candidate_cfg: dict[str, Any],
+        companies_cfg: dict[str, Any],
+        custom_resume: dict[str, Any] | None = None,
+    ) -> None:
         self.candidate_cfg = candidate_cfg
+        self.custom_resume = custom_resume
         self.top_mncs = {c.lower() for c in companies_cfg.get("top_mncs", [])}
         weights = candidate_cfg.get("ranking_weights", {})
         self.w_skills = float(weights.get("skills_resume_match", 0.40))
@@ -60,6 +66,10 @@ class ResumeMatcherAgent:
                 for s in group:
                     if s not in flat:
                         flat.append(s)
+        if self.custom_resume:
+            for s in self.custom_resume.get("extracted_skills", []):
+                if s not in flat:
+                    flat.append(s)
         return flat
 
     def _build_resume_corpus(self) -> str:
@@ -69,7 +79,45 @@ class ResumeMatcherAgent:
             parts.append(str(proj.get("title", "")))
             parts.append(str(proj.get("summary", "")))
             parts.extend(str(k) for k in proj.get("keywords", []))
+        if self.custom_resume and self.custom_resume.get("resume_text"):
+            parts.append(str(self.custom_resume["resume_text"]))
         return " ".join(parts)
+
+    def rescore_evaluated_job(self, job: EvaluatedJob) -> EvaluatedJob:
+        """Re-score an already-stored EvaluatedJob against the active resume without re-fetching."""
+        raw = RawJobPosting(
+            company_name=job.company_name,
+            job_role=job.job_role,
+            job_type=job.job_type,
+            location=job.location,
+            work_mode=job.work_mode,
+            required_experience=job.required_experience,
+            graduation_eligibility=job.graduation_eligibility,
+            required_skills=[s.strip() for s in job.required_skills.split(",") if s.strip() and s.strip() != "Not disclosed"],
+            salary_stipend=job.salary_stipend,
+            posting_date=job.posting_date,
+            application_deadline=job.application_deadline,
+            job_description=job.job_description,
+            official_application_link=job.official_application_link,
+            job_status=job.job_status,
+            source_link=job.source_link,
+            date_verified=job.date_verified,
+            external_job_id=job.external_job_id,
+            source_platform=job.source_platform,
+            company_tier=job.company_tier if job.company_tier in ("mnc", "product", "startup", "other") else "other",  # type: ignore[arg-type]
+        )
+        rescored = self.evaluate_and_rank(
+            raw,
+            job.eligibility_status,
+            job.fresher_eligibility_score,
+            job.eligibility_reasons,
+        )
+        rescored.job_uid = job.job_uid
+        rescored.first_seen_at = job.first_seen_at
+        rescored.last_seen_at = job.last_seen_at
+        rescored.is_new_today = job.is_new_today
+        rescored.user_status = job.user_status
+        return rescored
 
     def evaluate_and_rank(
         self,

@@ -108,6 +108,8 @@ class JobFinderAgent:
         self,
         include_linkedin: bool = True,
         include_ddg: bool = True,
+        resume_queries: list[str] | None = None,
+        fulltime_only: bool = False,
         progress_cb: Callable[[str], None] | None = None,
     ) -> list[RawJobPosting]:
         """Run all free public ATS and job board discovery tasks concurrently."""
@@ -137,9 +139,29 @@ class JobFinderAgent:
                 tasks.append(asyncio.create_task(self._fetch_smartrecruiters(client, entry)))
 
             if include_linkedin:
-                keywords = self.companies_cfg.get("search_queries", {}).get("linkedin_keywords", [])
-                for kw in keywords[:6]:
-                    tasks.append(asyncio.create_task(self._fetch_linkedin_guest(client, kw)))
+                base_keywords = self.companies_cfg.get("search_queries", {}).get("linkedin_keywords", [])
+                for kw in base_keywords[:5]:
+                    tasks.append(
+                        asyncio.create_task(
+                            self._fetch_linkedin_guest(
+                                client,
+                                kw,
+                                job_type_filter="F" if fulltime_only else None,
+                            )
+                        )
+                    )
+                # Dedicated resume-driven Full-time entry-level searches (f_JT=F, f_E=2)
+                for r_kw in (resume_queries or [])[:5]:
+                    tasks.append(
+                        asyncio.create_task(
+                            self._fetch_linkedin_guest(
+                                client,
+                                r_kw,
+                                job_type_filter="F",
+                                exp_levels="2",
+                            )
+                        )
+                    )
 
             if include_ddg:
                 queries = self.companies_cfg.get("search_queries", {}).get("ddg_ats_queries", [])
@@ -153,6 +175,9 @@ class JobFinderAgent:
             for coro in asyncio.as_completed(tasks):
                 batch = await coro
                 results.extend(batch)
+
+        if fulltime_only:
+            results = [r for r in results if r.job_type in ("Full-time", "Trainee")]
 
         # Deduplicate raw postings by job_uid before Agent 2
         deduped: dict[str, RawJobPosting] = {}
@@ -523,17 +548,25 @@ class JobFinderAgent:
             )
         return out
 
-    async def _fetch_linkedin_guest(self, client: httpx.AsyncClient, keywords: str) -> list[RawJobPosting]:
+    async def _fetch_linkedin_guest(
+        self,
+        client: httpx.AsyncClient,
+        keywords: str,
+        job_type_filter: str | None = None,
+        exp_levels: str = "1,2",
+    ) -> list[RawJobPosting]:
         """Fetch public LinkedIn guest job search results (no login/token needed)."""
         self.stats["sources_checked"] += 1
         search_url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
-        params = {
+        params: dict[str, Any] = {
             "keywords": keywords,
             "location": "Hyderabad, Telangana, India",
             "f_TPR": "r604800",  # Last 7 days
-            "f_E": "1,2",  # Internship & Entry level
+            "f_E": exp_levels,  # 1=Internship, 2=Entry level
             "start": 0,
         }
+        if job_type_filter:
+            params["f_JT"] = job_type_filter  # F=Full-time, I=Internship
         out: list[RawJobPosting] = []
 
         async with self.semaphore:

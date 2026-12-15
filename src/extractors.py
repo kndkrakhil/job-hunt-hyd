@@ -103,6 +103,15 @@ AI_ROLE_KEYWORDS = [
     "research assistant",
     "research intern",
     "sde",
+    "backend",
+    "full stack",
+    "fullstack",
+    "associate",
+    "developer",
+    "cloud",
+    "iot",
+    "robotics",
+    "autonomous",
 ]
 
 

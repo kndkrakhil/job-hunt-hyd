@@ -18,6 +18,7 @@ from src.extractors import (
     is_target_role_title,
 )
 from src.models import RawJobPosting, compute_job_uid
+from src.resume_parser import build_fulltime_queries_from_resume, parse_resume_bytes
 from src.storage import JobStorage
 
 
@@ -183,4 +184,40 @@ def test_storage_dedup_and_excel_export(tmp_path: Path):
 
     md_path = export_daily_markdown_summary(loaded, run_date="2026-12-15")
     assert md_path.exists()
+
+
+def test_resume_parser_and_fulltime_rescoring():
+    sample_resume = (
+        "B.Tech ECE 2026 Graduate. Skills: Python, FastAPI, React, RAG, LLM APIs, MQTT, Cloud Computing.\n"
+        "Built Digital Battery Passport and AI-Powered Judicial Services Chatbot."
+    )
+    parsed = parse_resume_bytes("resume.txt", sample_resume.encode("utf-8"))
+    assert "FastAPI" in parsed
+    skills = extract_skills(parsed)
+    queries = build_fulltime_queries_from_resume(parsed, skills)
+    assert any("Full" in q or "Fresher" in q or "Trainee" in q for q in queries)
+    assert any("FastAPI" in q for q in queries)
+
+    cand_cfg = load_candidate_profile()
+    comp_cfg = load_companies_config()
+    custom_resume = {
+        "filename": "resume.txt",
+        "resume_text": parsed,
+        "extracted_skills": skills,
+        "fulltime_queries": queries,
+    }
+    matcher = ResumeMatcherAgent(cand_cfg, comp_cfg, custom_resume=custom_resume)
+    checker = EligibilityCheckerAgent(cand_cfg)
+
+    ft_job = _make_job(
+        job_role="Python FastAPI Backend Developer",
+        job_type="Full-time",
+        required_skills=["Python", "FastAPI", "REST APIs", "React"],
+        job_description="Full-time 0-1 years fresher role in Hyderabad using Python, FastAPI, React, and Cloud Computing.",
+    )
+    elig, score, reasons = checker.check(ft_job)
+    evaluated = matcher.evaluate_and_rank(ft_job, elig, score, reasons)
+    rescored = matcher.rescore_evaluated_job(evaluated)
+    assert rescored.job_type == "Full-time"
+    assert rescored.overall_rank_score >= 70.0
 

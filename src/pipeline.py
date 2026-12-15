@@ -13,6 +13,7 @@ from src.agents.resume_matcher import ResumeMatcherAgent
 from src.config_loader import load_candidate_profile, load_companies_config
 from src.exporter import export_daily_markdown_summary, export_excel_tracker
 from src.models import EvaluatedJob
+from src.resume_parser import build_fulltime_queries_from_resume, load_active_resume
 from src.storage import JobStorage
 
 
@@ -24,30 +25,57 @@ class JobSearchPipeline:
         candidate_cfg: dict[str, Any] | None = None,
         companies_cfg: dict[str, Any] | None = None,
         storage: JobStorage | None = None,
+        custom_resume: dict[str, Any] | None = None,
     ) -> None:
         self.candidate_cfg = candidate_cfg or load_candidate_profile()
         self.companies_cfg = companies_cfg or load_companies_config()
         self.storage = storage or JobStorage()
+        self.custom_resume = custom_resume if custom_resume is not None else load_active_resume()
         self.finder = JobFinderAgent(self.companies_cfg, self.candidate_cfg)
         self.checker = EligibilityCheckerAgent(self.candidate_cfg)
-        self.matcher = ResumeMatcherAgent(self.candidate_cfg, self.companies_cfg)
+        self.matcher = ResumeMatcherAgent(
+            self.candidate_cfg, self.companies_cfg, custom_resume=self.custom_resume
+        )
+
+    def _get_resume_fulltime_queries(self) -> list[str]:
+        if self.custom_resume and self.custom_resume.get("fulltime_queries"):
+            return list(self.custom_resume["fulltime_queries"])
+        return build_fulltime_queries_from_resume(
+            self.matcher.resume_corpus,
+            self.matcher.candidate_skills,
+        )
+
+    def rescore_stored_jobs(self) -> int:
+        """Re-score all stored jobs against the active resume and refresh exports."""
+        jobs = self.storage.load_all_jobs()
+        if not jobs:
+            return 0
+        rescored = [self.matcher.rescore_evaluated_job(j) for j in jobs]
+        self.storage.upsert_jobs(rescored, run_date=self.storage.today_str())
+        all_jobs = self.storage.load_all_jobs()
+        export_excel_tracker(all_jobs)
+        export_daily_markdown_summary(all_jobs, run_date=self.storage.today_str())
+        return len(all_jobs)
 
     async def run_async(
         self,
         include_linkedin: bool = True,
         include_ddg: bool = True,
         reverify_existing: bool = True,
+        fulltime_only: bool = False,
         progress_cb: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         run_date = self.storage.today_str()
         now_ist = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M IST")
 
         if progress_cb:
-            progress_cb("Agent 1 (Job Finder): Searching official career portals & boards...")
+            progress_cb("Agent 1 (Job Finder): Searching official career portals & full-time resume matches...")
 
         raw_jobs = await self.finder.discover_all(
             include_linkedin=include_linkedin,
             include_ddg=include_ddg,
+            resume_queries=self._get_resume_fulltime_queries(),
+            fulltime_only=fulltime_only,
             progress_cb=progress_cb,
         )
 
@@ -114,6 +142,7 @@ class JobSearchPipeline:
         include_linkedin: bool = True,
         include_ddg: bool = True,
         reverify_existing: bool = True,
+        fulltime_only: bool = False,
         progress_cb: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         return asyncio.run(
@@ -121,6 +150,7 @@ class JobSearchPipeline:
                 include_linkedin=include_linkedin,
                 include_ddg=include_ddg,
                 reverify_existing=reverify_existing,
+                fulltime_only=fulltime_only,
                 progress_cb=progress_cb,
             )
         )

@@ -29,6 +29,11 @@ def main() -> int:
         help="Skip re-verifying previously saved open job links.",
     )
     parser.add_argument(
+        "--fulltime-only",
+        action="store_true",
+        help="Discover and track Full-time and Trainee roles based on your resume.",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Output run summary as JSON.",
@@ -40,6 +45,7 @@ def main() -> int:
         include_linkedin=not args.no_linkedin,
         include_ddg=not args.no_ddg,
         reverify_existing=not args.no_reverify,
+        fulltime_only=args.fulltime_only,
         progress_cb=None if args.json else lambda msg: print(f"[*] {msg}"),
     )
 
