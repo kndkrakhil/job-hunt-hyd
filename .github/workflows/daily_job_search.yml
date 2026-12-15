@@ -1,0 +1,35 @@
+name: Daily Hyderabad AI/ML Job Search (9:00 AM IST)
+
+on:
+  schedule:
+    # 03:30 UTC == 09:00 AM IST daily
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  discover-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 3-Agent Job Discovery Pipeline
+        run: python run_daily.py
+
+      - name: Upload Excel Tracker & Daily Summary Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyderabad-ai-jobs-daily-report
+          path: |
+            output/hyderabad_ai_jobs_tracker.xlsx
+            output/daily_reports/
+            data/jobs.db
+

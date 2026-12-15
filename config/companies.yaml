@@ -1,0 +1,113 @@
+# Curated free public career APIs (zero API keys, zero token cost)
+# Each source points to official company ATS job boards or public career feeds.
+
+top_mncs:
+  - "Microsoft"
+  - "Google"
+  - "Amazon"
+  - "Oracle"
+  - "IBM"
+  - "Qualcomm"
+  - "NVIDIA"
+  - "Cisco"
+  - "Salesforce"
+  - "ServiceNow"
+  - "Accenture"
+  - "Deloitte"
+  - "EY"
+  - "PwC"
+  - "Capgemini"
+  - "Cognizant"
+  - "Infosys"
+  - "TCS"
+  - "Wipro"
+  - "Tech Mahindra"
+  - "JPMorgan Chase"
+  - "Goldman Sachs"
+  - "AMD"
+  - "Intel"
+  - "RTX"
+  - "Adobe"
+  - "Uber"
+  - "Atlassian"
+  - "PayPal"
+  - "Visa"
+  - "Mastercard"
+  - "Zscaler"
+  - "Cloudflare"
+  - "Rubrik"
+  - "Databricks"
+  - "Postman"
+  - "BrowserStack"
+  - "Freshworks"
+
+greenhouse_boards:
+  - { company: "Cloudflare", board: "cloudflare", tier: "mnc" }
+  - { company: "Databricks", board: "databricks", tier: "mnc" }
+  - { company: "Postman", board: "postman", tier: "product" }
+  - { company: "BrowserStack", board: "browserstack", tier: "product" }
+  - { company: "Zscaler", board: "zscaler", tier: "mnc" }
+  - { company: "Rubrik", board: "rubrik", tier: "mnc" }
+  - { company: "Scale AI", board: "scaleai", tier: "product" }
+  - { company: "Weights & Biases", board: "wandb", tier: "product" }
+  - { company: "Figma", board: "figma", tier: "product" }
+  - { company: "Stripe", board: "stripe", tier: "mnc" }
+  - { company: "Harness", board: "harness", tier: "product" }
+  - { company: "Nutanix", board: "nutanix", tier: "mnc" }
+  - { company: "Cohesity", board: "cohesity", tier: "product" }
+  - { company: "Razorpay", board: "razorpay", tier: "product" }
+  - { company: "PhonePe", board: "phonepe", tier: "product" }
+  - { company: "Groww", board: "groww", tier: "product" }
+  - { company: "Tekion", board: "tekion", tier: "product" }
+  - { company: "Darwinbox", board: "darwinbox", tier: "product" }
+  - { company: "HighRadius", board: "highradius", tier: "product" }
+
+lever_boards:
+  - { company: "Kore.ai", board: "kore", tier: "product" }
+  - { company: "yellow.ai", board: "yellow", tier: "product" }
+  - { company: "Observe.AI", board: "observeai", tier: "product" }
+  - { company: "Hevo Data", board: "hevodata", tier: "product" }
+  - { company: "Atlan", board: "atlan", tier: "product" }
+  - { company: "CRED", board: "cred", tier: "product" }
+  - { company: "Meesho", board: "meesho", tier: "product" }
+
+ashby_boards:
+  - { company: "ElevenLabs", board: "elevenlabs", tier: "product" }
+  - { company: "Cohere", board: "cohere", tier: "product" }
+  - { company: "Perplexity", board: "perplexity", tier: "product" }
+
+workday_boards:
+  # Public Workday CXS JSON endpoints (tenant, site, host)
+  - { company: "NVIDIA", host: "nvidia.wd5.myworkdayjobs.com", tenant: "nvidia", site: "NVIDIAExternalCareerSite", tier: "mnc" }
+  - { company: "Salesforce", host: "salesforce.wd12.myworkdayjobs.com", tenant: "salesforce", site: "External_Career_Site", tier: "mnc" }
+  - { company: "Adobe", host: "adobe.wd5.myworkdayjobs.com", tenant: "adobe", site: "external_experienced", tier: "mnc" }
+  - { company: "Intel", host: "intel.wd1.myworkdayjobs.com", tenant: "intel", site: "External", tier: "mnc" }
+  - { company: "JPMorgan Chase", host: "jpmc.fa.oraclecloud.com", tenant: "", site: "", disabled: true, tier: "mnc" }
+  - { company: "Qualcomm", host: "qualcomm.wd5.myworkdayjobs.com", tenant: "qualcomm", site: "External", tier: "mnc" }
+  - { company: "Cisco", host: "jobs.cisco.com", tenant: "", site: "", disabled: true, tier: "mnc" }
+  - { company: "Accenture", host: "accenture.wd3.myworkdayjobs.com", tenant: "accenture", site: "AccentureCareers", tier: "mnc" }
+  - { company: "Deloitte", host: "deloitteie.wd3.myworkdayjobs.com", tenant: "deloitteie", site: "External", disabled: true, tier: "mnc" }
+  - { company: "Mastercard", host: "mastercard.wd1.myworkdayjobs.com", tenant: "mastercard", site: "CorporateCareers", tier: "mnc" }
+
+smartrecruiters_boards:
+  - { company: "Visa", company_id: "Visa", tier: "mnc" }
+  - { company: "Bosch", company_id: "BoschGroup", tier: "mnc" }
+  - { company: "ServiceNow", company_id: "ServiceNow", tier: "mnc" }
+
+search_queries:
+  # Used for LinkedIn Public Guest Job Search & DuckDuckGo official career page discovery
+  linkedin_keywords:
+    - "AI ML Engineer Fresher"
+    - "Generative AI Engineer"
+    - "Junior AI Engineer"
+    - "Python Developer Fresher"
+    - "Graduate Engineer Trainee AI"
+    - "Machine Learning Intern"
+    - "NLP RAG Developer"
+  ddg_ats_queries:
+    - 'site:boards.greenhouse.io "Hyderabad" ("AI" OR "Machine Learning" OR "GenAI" OR "Python") ("0-1" OR "fresher" OR "intern" OR "graduate" OR "junior")'
+    - 'site:jobs.lever.co "Hyderabad" ("AI" OR "ML" OR "LLM" OR "Python") ("intern" OR "junior" OR "fresher" OR "associate")'
+    - 'site:jobs.ashbyhq.com "Hyderabad" ("AI" OR "ML" OR "Python")'
+    - 'site:careers.microsoft.com "Hyderabad" ("AI" OR "Machine Learning" OR "Software") ("University" OR "Graduate" OR "0-1")'
+    - 'site:amazon.jobs "Hyderabad" ("Machine Learning" OR "AI" OR "Python") ("Graduate" OR "Intern" OR "Fresher")'
+

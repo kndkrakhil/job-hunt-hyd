@@ -1,0 +1,132 @@
+candidate:
+  name: "2026 B.Tech ECE Graduate"
+  degree: "B.Tech ECE"
+  graduation_year: 2026
+  graduation_status: "Completed"
+  experience_years_min: 0
+  experience_years_max: 1
+  location: "Hyderabad, Telangana, India"
+  preferred_work_modes:
+    - "Work from Office"
+    - "Hybrid"
+    - "Remote (Hyderabad/India-eligible)"
+
+skills:
+  programming:
+    - "Python"
+    - "C"
+  ai_ml:
+    - "Artificial Intelligence"
+    - "Machine Learning"
+    - "NLP"
+    - "RAG"
+    - "Data Annotation"
+    - "Computer Vision"
+  generative_ai:
+    - "LLM APIs"
+    - "Prompt Engineering"
+    - "AI Automation"
+    - "Agentic AI"
+    - "Generative AI"
+  backend:
+    - "FastAPI"
+    - "REST APIs"
+    - "Supabase"
+  frontend:
+    - "React"
+    - "JavaScript"
+  cloud_iot:
+    - "Cloud Computing"
+    - "MQTT"
+    - "Industrial IoT"
+    - "IoT"
+  tools:
+    - "Git"
+    - "GitHub"
+    - "Figma"
+
+projects:
+  - title: "AI Automation Intern – Digital Battery Passport"
+    summary: "Built a Digital Battery Passport using FastAPI, React, Supabase and MQTT."
+    keywords: ["FastAPI", "React", "Supabase", "MQTT", "AI Automation", "REST APIs", "Python"]
+  - title: "AI Image Annotation Intern"
+    summary: "Computer vision dataset annotation, bounding boxes and segmentation."
+    keywords: ["Data Annotation", "Computer Vision", "Bounding Boxes", "Segmentation", "AI"]
+  - title: "AI-Powered Judicial Services Chatbot"
+    summary: "Built with Python, LLM APIs, RAG, NLP and REST APIs."
+    keywords: ["Python", "LLM APIs", "RAG", "NLP", "REST APIs", "Chatbot", "Generative AI"]
+  - title: "Cloud Integrated Autonomous Vehicle"
+    summary: "Built with Python, IoT and Cloud Computing."
+    keywords: ["Python", "IoT", "Cloud Computing", "Industrial IoT"]
+
+target_roles:
+  - "AI/ML Engineer"
+  - "Generative AI Engineer"
+  - "Junior AI Engineer"
+  - "LLM Engineer"
+  - "AI Automation Engineer"
+  - "Agentic AI Developer"
+  - "Python Developer"
+  - "Machine Learning Engineer"
+  - "NLP Engineer"
+  - "RAG Developer"
+  - "AI Research Assistant"
+  - "AI Software Engineer"
+  - "Associate AI Engineer"
+  - "Graduate Engineer Trainee - AI/ML"
+  - "AI/ML Intern"
+  - "Generative AI Intern"
+  - "Python Developer Intern"
+
+location_filters:
+  approved_hyderabad_areas:
+    - "hyderabad"
+    - "hitec city"
+    - "hi-tech city"
+    - "hitech"
+    - "gachibowli"
+    - "madhapur"
+    - "financial district"
+    - "nanakramguda"
+    - "kondapur"
+    - "manikonda"
+    - "secunderabad"
+    - "telangana"
+  excluded_cities:
+    - "bengaluru"
+    - "bangalore"
+    - "pune"
+    - "chennai"
+    - "mumbai"
+    - "noida"
+    - "gurgaon"
+    - "gurugram"
+    - "delhi"
+    - "kolkata"
+    - "ahmedabad"
+    - "kochi"
+    - "jaipur"
+    - "chandigarh"
+    - "indore"
+    - "coimbatore"
+    - "united states"
+    - "usa"
+    - "uk"
+    - "london"
+    - "singapore"
+    - "canada"
+    - "germany"
+
+ranking_weights:
+  skills_resume_match: 0.40
+  fresher_eligibility: 0.25
+  company_reputation: 0.20
+  salary_career_growth: 0.15
+
+llm_settings:
+  # Optional 100% free local Ollama enhancement (no API keys, unlimited tokens).
+  # If Ollama is not running, the pipeline uses its deterministic + TF-IDF engine automatically.
+  ollama_enabled: false
+  ollama_base_url: "http://localhost:11434"
+  ollama_model: "llama3.2"
+
