@@ -1,16 +1,21 @@
-# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-20)
+# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-21)
 
-- **New eligible openings today:** 0
+- **New eligible openings today:** 1
 - **Previously found jobs still open:** 0
 - **Approaching / disclosed deadlines:** 0
 - **Closed jobs detected:** 0
 
 ## Best Five Opportunities for You
 
-_No active eligible openings matched yet. Check 'Unclear - Verify' or expand company boards._
+### 1. Scoutit — AI Engineer (Score: 90.0/100)
+- **Type / Mode:** Full-time | Not disclosed | **Location:** Hyderabad, Telangana, India
+- **Experience:** 1-5 years of experience | **Salary/Stipend:** Not disclosed
+- **Resume Keywords to Highlight:** Python, Artificial Intelligence, Machine Learning, RAG, LLM APIs, Prompt Engineering, Project: AI Automation Intern – Digital Battery Passport, Project: AI Image Annotation Intern
+- **Apply Directly:** https://in.linkedin.com/jobs/view/ai-engineer-at-scoutit-4503662052
+
 ## New Openings Today
 
-_None today._
+- **Scoutit** — [AI Engineer](https://in.linkedin.com/jobs/view/ai-engineer-at-scoutit-4503662052) (Full-time, Hyderabad, Telangana, India, Score: 90.0)
 
 ## Previously Found Jobs Still Accepting Applications
 
