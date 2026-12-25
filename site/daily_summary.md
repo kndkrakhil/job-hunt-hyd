@@ -1,21 +1,16 @@
-# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-24)
+# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-25)
 
-- **New eligible openings today:** 1
+- **New eligible openings today:** 0
 - **Previously found jobs still open:** 0
 - **Approaching / disclosed deadlines:** 0
 - **Closed jobs detected:** 0
 
 ## Best Five Opportunities for You
 
-### 1. Franklin Templeton — Associate Software Engineer (Score: 77.1/100)
-- **Type / Mode:** Full-time | Not disclosed | **Location:** Greater Hyderabad Area
-- **Experience:** 1+ years | **Salary/Stipend:** Not disclosed
-- **Resume Keywords to Highlight:** Python, Artificial Intelligence, RAG, Prompt Engineering, AI Automation, Agentic AI, Project: AI Automation Intern – Digital Battery Passport, Project: AI Image Annotation Intern
-- **Apply Directly:** https://in.linkedin.com/jobs/view/associate-software-engineer-at-franklin-templeton-4495524088
-
+_No active eligible openings matched yet. Check 'Unclear - Verify' or expand company boards._
 ## New Openings Today
 
-- **Franklin Templeton** — [Associate Software Engineer](https://in.linkedin.com/jobs/view/associate-software-engineer-at-franklin-templeton-4495524088) (Full-time, Greater Hyderabad Area, Score: 77.1)
+_None today._
 
 ## Previously Found Jobs Still Accepting Applications
 
