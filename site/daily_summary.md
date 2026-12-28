@@ -1,16 +1,21 @@
-# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-27)
+# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-28)
 
-- **New eligible openings today:** 0
+- **New eligible openings today:** 1
 - **Previously found jobs still open:** 0
 - **Approaching / disclosed deadlines:** 0
 - **Closed jobs detected:** 0
 
 ## Best Five Opportunities for You
 
-_No active eligible openings matched yet. Check 'Unclear - Verify' or expand company boards._
+### 1. Weaver India — Associate - AI & Valuation Automation (Score: 81.8/100)
+- **Type / Mode:** Full-time | Not disclosed | **Location:** Hyderabad, Telangana, India
+- **Experience:** 0-2 years | **Salary/Stipend:** Not disclosed
+- **Resume Keywords to Highlight:** Artificial Intelligence, LLM APIs, Prompt Engineering, AI Automation, Generative AI, REST APIs, Project: AI Image Annotation Intern, Project: AI-Powered Judicial Services Chatbot
+- **Apply Directly:** https://in.linkedin.com/jobs/view/associate-ai-valuation-automation-at-weaver-india-4495179449
+
 ## New Openings Today
 
-_None today._
+- **Weaver India** — [Associate - AI & Valuation Automation](https://in.linkedin.com/jobs/view/associate-ai-valuation-automation-at-weaver-india-4495179449) (Full-time, Hyderabad, Telangana, India, Score: 81.8)
 
 ## Previously Found Jobs Still Accepting Applications
 
