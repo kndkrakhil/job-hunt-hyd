@@ -1,4 +1,4 @@
-# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-28)
+# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2026-12-29)
 
 - **New eligible openings today:** 1
 - **Previously found jobs still open:** 0
@@ -7,15 +7,15 @@
 
 ## Best Five Opportunities for You
 
-### 1. Weaver India — Associate - AI & Valuation Automation (Score: 81.8/100)
-- **Type / Mode:** Full-time | Not disclosed | **Location:** Hyderabad, Telangana, India
-- **Experience:** 0-2 years | **Salary/Stipend:** Not disclosed
-- **Resume Keywords to Highlight:** Artificial Intelligence, LLM APIs, Prompt Engineering, AI Automation, Generative AI, REST APIs, Project: AI Image Annotation Intern, Project: AI-Powered Judicial Services Chatbot
-- **Apply Directly:** https://in.linkedin.com/jobs/view/associate-ai-valuation-automation-at-weaver-india-4495179449
+### 1. Franklin Templeton — Associate Software Engineer (Score: 77.1/100)
+- **Type / Mode:** Full-time | Not disclosed | **Location:** Greater Hyderabad Area
+- **Experience:** 1+ years | **Salary/Stipend:** Not disclosed
+- **Resume Keywords to Highlight:** Python, Artificial Intelligence, RAG, Prompt Engineering, AI Automation, Agentic AI, Project: AI Automation Intern – Digital Battery Passport, Project: AI Image Annotation Intern
+- **Apply Directly:** https://in.linkedin.com/jobs/view/associate-software-engineer-at-franklin-templeton-4495524088
 
 ## New Openings Today
 
-- **Weaver India** — [Associate - AI & Valuation Automation](https://in.linkedin.com/jobs/view/associate-ai-valuation-automation-at-weaver-india-4495179449) (Full-time, Hyderabad, Telangana, India, Score: 81.8)
+- **Franklin Templeton** — [Associate Software Engineer](https://in.linkedin.com/jobs/view/associate-software-engineer-at-franklin-templeton-4495524088) (Full-time, Greater Hyderabad Area, Score: 77.1)
 
 ## Previously Found Jobs Still Accepting Applications
 
