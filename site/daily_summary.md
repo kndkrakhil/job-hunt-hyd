@@ -1,4 +1,4 @@
-# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2027-01-01)
+# Daily AI/ML Job Digest — Hyderabad 2026 Graduates (2027-01-02)
 
 - **New eligible openings today:** 0
 - **Previously found jobs still open:** 0
